@@ -292,6 +292,19 @@ textarea { resize: vertical; }
 .totals-grid { margin-top: 4px; }
 .footer-total { margin-right: auto; font-size: 1.1rem; }
 
+/* Price list */
+.list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.list-head h3 { margin: 0; }
+.price-row .item-info { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; min-width: 0; }
+.price-row .item-price { margin-left: auto; }
+.price-row .item-info input { padding: 6px 9px; }
+.reorder { display: flex; flex-direction: column; gap: 2px; }
+.reorder button {
+  width: 26px; height: 18px; font-size: 0.6rem; line-height: 1; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 5px;
+}
+.reorder button:disabled { opacity: 0.3; cursor: default; }
+
 /* Stock */
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
 .table { width: 100%; border-collapse: collapse; }
@@ -345,7 +358,8 @@ textarea { resize: vertical; }
     position: fixed; bottom: 0; left: 0; right: 0; justify-content: space-around;
     background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
-  .tabs a { flex-direction: column; gap: 0; padding: 4px 8px; border-radius: 10px; font-size: 0.72rem; }
+  .tabs a { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 0; padding: 4px 2px; border-radius: 10px; font-size: 0.66rem; }
+  .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .tab-icon { font-size: 1.25rem; }
   .form-grid { grid-template-columns: 1fr; }
   .span-2 { grid-column: auto; }

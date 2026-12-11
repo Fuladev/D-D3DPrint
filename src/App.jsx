@@ -5,6 +5,7 @@ import { useTheme } from './lib/theme.js'
 import Calculator from './pages/Calculator.jsx'
 import Login from './pages/Login.jsx'
 import Orders from './pages/Orders.jsx'
+import PriceList from './pages/PriceList.jsx'
 import Products from './pages/Products.jsx'
 import Settings from './pages/Settings.jsx'
 import Stock from './pages/Stock.jsx'
@@ -14,6 +15,7 @@ const TABS = [
   ['calculadora', '🧮', 'Calculadora', Calculator],
   ['productos', '📦', 'Productos', Products],
   ['pedidos', '🧾', 'Pedidos', Orders],
+  ['precios', '🏷️', 'Precios', PriceList],
   ['stock', '📊', 'Stock', Stock],
   ['ajustes', '⚙️', 'Ajustes', Settings],
 ]

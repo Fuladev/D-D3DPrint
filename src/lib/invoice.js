@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import logoUrl from '../assets/logo.svg'
+import { tintedPng } from './raster.js'
 import { dateLabel, money } from './format.js'
 import { orderTotals } from './stock.js'
 
@@ -8,35 +9,13 @@ const WINE = [99, 0, 0]
 const BEIGE = [237, 235, 221]
 const BLACK = [27, 23, 23]
 
-// Rasterizes the SVG logo in beige so it can sit on the wine-colored header.
-let logoPromise
-function beigeLogo() {
-  logoPromise ??= new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = 660
-      canvas.height = 300
-      const ctx = canvas.getContext('2d')
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      ctx.globalCompositeOperation = 'source-in'
-      ctx.fillStyle = 'rgb(237, 235, 221)'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/png'))
-    }
-    img.onerror = () => resolve(null)
-    img.src = logoUrl
-  })
-  return logoPromise
-}
-
 const STATUS = { pendiente: 'Pendiente', entregado: 'Entregado', cancelado: 'Cancelado' }
 
 export async function buildInvoice(order, business, products) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const width = doc.internal.pageSize.getWidth()
   const images = Object.fromEntries(products.map((p) => [p.id, p.image]))
-  const logo = await beigeLogo()
+  const logo = await tintedPng(logoUrl, 'rgb(237, 235, 221)', 660, 300)
 
   doc.setFillColor(...WINE)
   doc.rect(0, 0, width, 34, 'F')

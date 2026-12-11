@@ -59,8 +59,12 @@ export const update = async (table, obj) => check(await supabase.from(table).upd
 
 export const remove = async (table, id) => check(await supabase.from(table).delete().eq('id', id))
 
-export const saveSettings = async (userId, values) =>
-  check(await supabase.from('settings').upsert({ user_id: userId, ...values, updated_at: new Date().toISOString() }))
+export const saveSettings = async (userId, { costs, piece, business, priceList }) =>
+  check(
+    await supabase
+      .from('settings')
+      .upsert({ user_id: userId, costs, piece, business, price_list: priceList, updated_at: new Date().toISOString() }),
+  )
 
 export async function clearAll() {
   // Movements go with their products through the foreign key cascade.

@@ -15,6 +15,16 @@ export const DEFAULT_BUSINESS = {
   footer: '¡Gracias por tu compra!',
 }
 
+// Products shown in the price list; empty name or null price fall back to the product's own.
+export const DEFAULT_PRICE_LIST = {
+  title: 'Lista de precios',
+  note: 'Precios por unidad en pesos colombianos.',
+  phones: '320 866 7249, 310 674 0791',
+  items: [],
+}
+
+const DEFAULT_SETTINGS = { costs: DEFAULT_COSTS, piece: DEFAULT_PIECE, business: DEFAULT_BUSINESS, priceList: DEFAULT_PRICE_LIST }
+
 const newId = () => crypto.randomUUID()
 
 const StoreContext = createContext(null)
@@ -25,7 +35,7 @@ export function StoreProvider({ session, children }) {
   const [products, setProducts] = useState([])
   const [orders, setOrders] = useState([])
   const [movements, setMovements] = useState([])
-  const [settings, setSettings] = useState({ costs: DEFAULT_COSTS, piece: DEFAULT_PIECE, business: DEFAULT_BUSINESS })
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const settingsRef = useRef(settings)
   const saveTimer = useRef(null)
   const productsRef = useRef(products)
@@ -43,6 +53,7 @@ export function StoreProvider({ session, children }) {
           costs: { ...DEFAULT_COSTS, ...s.costs },
           piece: { ...DEFAULT_PIECE, ...s.piece },
           business: { ...DEFAULT_BUSINESS, ...s.business },
+          priceList: { ...DEFAULT_PRICE_LIST, ...s.price_list },
         }
         settingsRef.current = next
         setSettings(next)
@@ -106,6 +117,7 @@ export function StoreProvider({ session, children }) {
       setCosts: (v) => setSetting('costs', v),
       setPiece: (v) => setSetting('piece', v),
       setBusiness: (v) => setSetting('business', v),
+      setPriceList: (v) => setSetting('priceList', v),
 
       // Returns the product id right away; the cloud write continues in the background.
       saveProduct: (product, initialStock = 0) => {
@@ -191,6 +203,13 @@ export function StoreProvider({ session, children }) {
               costs: { ...DEFAULT_COSTS, ...incoming.costs },
               piece: { ...DEFAULT_PIECE, ...incoming.piece },
               business: { ...DEFAULT_BUSINESS, ...incoming.business },
+              priceList: {
+                ...DEFAULT_PRICE_LIST,
+                ...incoming.priceList,
+                items: (incoming.priceList?.items || [])
+                  .filter((i) => ids[i.productId])
+                  .map((i) => ({ ...i, productId: ids[i.productId] })),
+              },
             }
             settingsRef.current = next
             setSettings(next)
@@ -202,7 +221,7 @@ export function StoreProvider({ session, children }) {
         run(async () => {
           setStatus('loading')
           await db.clearAll()
-          const next = { costs: DEFAULT_COSTS, piece: DEFAULT_PIECE, business: DEFAULT_BUSINESS }
+          const next = DEFAULT_SETTINGS
           settingsRef.current = next
           setSettings(next)
           await refresh()
