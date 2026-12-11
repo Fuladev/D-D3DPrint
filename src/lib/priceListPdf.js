@@ -7,10 +7,10 @@ import interRegularUrl from '../assets/fonts/Inter-Regular.ttf?url'
 import { money, today } from './format.js'
 import { tintedPng } from './raster.js'
 
-// Grayscale layout of the D&D price list (A4, millimeters).
+// Grayscale layout of the D&D price list (A4, millimeters), compact to fit as many products as possible.
 const PAGE_W = 210
 const PAGE_H = 297
-const SIDE = 22
+const SIDE = 15
 const TABLE_W = PAGE_W - SIDE * 2
 const PT = 0.3528 // mm per point
 
@@ -21,21 +21,26 @@ const C = {
   rowAlt: 236,
   line: 214,
   muted: 107,
-  rule: 140,
   label: 166,
   tag: 217,
   pill: 92,
 }
 
-const LOGO_W = 92
-const LOGO_H = (LOGO_W * 477.16) / 1047.42
-const HEADER_H = 14 + LOGO_H + 7 + 3.7 + 11
-const HEAD_ROW_H = 4.5 * 2 + 11 * PT * 1.21
-const CELL_PAD_X = 7
-const CELL_PAD_Y = 4.3
-const BODY_SIZE = 13
+const LOGO_H = 20
+const LOGO_W = (LOGO_H * 1047.42) / 477.16
+const HEADER_H = 32
+const HEAD_SIZE = 9
+const HEAD_ROW_H = 2.6 * 2 + HEAD_SIZE * PT * 1.21
+const CELL_PAD_X = 5
+const CELL_PAD_Y = 2.2
+const BODY_SIZE = 10.5
 const BODY_LINE = BODY_SIZE * PT * 1.21
-const FOOTER_H = 8 + 9.5 * PT * 1.21 + 4 + 12.8 + 10
+const LABEL_SIZE = 8
+const NOTE_SIZE = 8.5
+const PILL_H = 9
+const PILL_ICON = 5.5
+const PHONE_SIZE = 12
+const FOOTER_H = 4.5 + LABEL_SIZE * PT * 1.21 + 2.5 + PILL_H + 5
 
 // WhatsApp-style icon: chat bubble with a phone handset inside.
 const WA_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
@@ -96,79 +101,79 @@ export async function buildPriceList({ title, note, phones, rows }) {
     doc.setFillColor(C.dark)
     doc.rect(0, footerTop, PAGE_W, FOOTER_H, 'F')
     doc.setFont('InterMedium', 'normal')
-    doc.setFontSize(9.5)
+    doc.setFontSize(LABEL_SIZE)
     doc.setTextColor(C.label)
-    const labelY = footerTop + 8 + (9.5 * PT * 1.21) / 2
-    spaced(doc, 'PEDIDOS Y CONTACTO', PAGE_W / 2, labelY, { align: 'center', space: 9.5 * PT * 0.3 })
+    const labelH = LABEL_SIZE * PT * 1.21
+    const labelY = footerTop + 4.5 + labelH / 2
+    spaced(doc, 'PEDIDOS Y CONTACTO', PAGE_W / 2, labelY, { align: 'center', space: LABEL_SIZE * PT * 0.3 })
 
-    const pillH = 12.8
-    const pillY = labelY + (9.5 * PT * 1.21) / 2 + 4
+    const pillY = labelY + labelH / 2 + 2.5
+    const textSpace = PHONE_SIZE * PT * 0.02
     doc.setFont('Inter', 'bold')
-    doc.setFontSize(16)
-    const widths = phones.map((p) => 3.5 + 8 + 3 + doc.getTextWidth(p) + 16 * PT * 0.02 * p.length + 6)
-    const gap = 8
+    doc.setFontSize(PHONE_SIZE)
+    const widths = phones.map((p) => 2.5 + PILL_ICON + 2 + doc.getTextWidth(p) + textSpace * p.length + 4.5)
+    const gap = 6
     let x = PAGE_W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (widths.length - 1)) / 2
     phones.forEach((p, i) => {
       doc.setDrawColor(C.pill)
-      doc.setLineWidth(0.35)
-      doc.roundedRect(x, pillY, widths[i], pillH, pillH / 2, pillH / 2, 'S')
-      if (waIcon) doc.addImage(waIcon, 'PNG', x + 3.5, pillY + (pillH - 8) / 2, 8, 8)
+      doc.setLineWidth(0.3)
+      doc.roundedRect(x, pillY, widths[i], PILL_H, PILL_H / 2, PILL_H / 2, 'S')
+      if (waIcon) doc.addImage(waIcon, 'PNG', x + 2.5, pillY + (PILL_H - PILL_ICON) / 2, PILL_ICON, PILL_ICON)
       doc.setTextColor(255)
-      spaced(doc, p, x + 3.5 + 8 + 3, pillY + pillH / 2, { space: 16 * PT * 0.02 })
+      spaced(doc, p, x + 2.5 + PILL_ICON + 2, pillY + PILL_H / 2, { space: textSpace })
       x += widths[i] + gap
     })
   }
 
-  // First page: header with logo, title and rule.
+  // First page: dark band with the logo on the left and the title on the right.
   pageBackground()
   doc.setFillColor(C.dark)
   doc.rect(0, 0, PAGE_W, HEADER_H, 'F')
-  if (logo) doc.addImage(logo, 'PNG', (PAGE_W - LOGO_W) / 2, 14, LOGO_W, LOGO_H)
-  doc.setFont('InterMedium', 'normal')
-  doc.setFontSize(10.5)
-  doc.setTextColor(C.tag)
-  spaced(doc, 'IMPRESIÓN 3D', PAGE_W / 2, 14 + LOGO_H + 7 + 1.85, { align: 'center', space: 10.5 * PT * 0.32 })
-
-  const titleTop = HEADER_H + 11
-  const titleH = 26 * PT * 1.21
+  if (logo) doc.addImage(logo, 'PNG', SIDE, (HEADER_H - LOGO_H) / 2, LOGO_W, LOGO_H)
+  const titleRight = PAGE_W - SIDE
+  const titleMax = titleRight - (SIDE + LOGO_W + 10)
   doc.setFont('InterExtraBold', 'normal')
-  doc.setFontSize(26)
-  doc.setTextColor(C.dark)
-  doc.text(title || 'Lista de precios', PAGE_W / 2, titleTop + titleH / 2, { align: 'center', baseline: 'middle' })
-  const ruleY = titleTop + titleH + 4
-  doc.setFillColor(C.rule)
-  doc.roundedRect((PAGE_W - 26) / 2, ruleY, 26, 1.2, 0.5, 0.5, 'F')
+  let titleSize = 20
+  doc.setFontSize(titleSize)
+  const titleText = title || 'Lista de precios'
+  while (doc.getTextWidth(titleText) > titleMax && titleSize > 10) doc.setFontSize(--titleSize)
+  doc.setTextColor(255)
+  doc.text(titleText, titleRight, HEADER_H / 2 - 2.2, { align: 'right', baseline: 'middle' })
+  doc.setFont('InterMedium', 'normal')
+  doc.setFontSize(8.5)
+  doc.setTextColor(C.tag)
+  spaced(doc, 'IMPRESIÓN 3D', titleRight, HEADER_H / 2 + 5, { align: 'right', space: 8.5 * PT * 0.32 })
 
   // Table, split across pages when it does not fit above the footer.
   doc.setFont('Inter', 'normal')
   doc.setFontSize(BODY_SIZE)
-  const nameWidth = TABLE_W - CELL_PAD_X * 2 - 36
+  const nameWidth = TABLE_W - CELL_PAD_X * 2 - 30
   const measured = rows.map((r) => {
     const lines = doc.splitTextToSize(r.name, nameWidth)
     return { ...r, lines, h: CELL_PAD_Y * 2 + lines.length * BODY_LINE }
   })
-  const noteH = note ? 6 + 9.5 * PT * 1.21 : 0
+  const noteH = note ? 4 + NOTE_SIZE * PT * 1.21 : 0
   const bottomLimit = footerTop - 3
 
   const drawSegment = (top, segment, startIndex) => {
     const height = HEAD_ROW_H + segment.reduce((s, r) => s + r.h, 0)
     doc.saveGraphicsState()
-    doc.roundedRect(SIDE, top, TABLE_W, height, 3, 3, null)
+    doc.roundedRect(SIDE, top, TABLE_W, height, 2.5, 2.5, null)
     doc.clip()
     doc.discardPath()
     doc.setFillColor(C.head)
     doc.rect(SIDE, top, TABLE_W, HEAD_ROW_H, 'F')
     doc.setFont('Inter', 'bold')
-    doc.setFontSize(11)
+    doc.setFontSize(HEAD_SIZE)
     doc.setTextColor(255)
-    spaced(doc, 'PRODUCTO', SIDE + CELL_PAD_X, top + HEAD_ROW_H / 2, { space: 11 * PT * 0.12 })
-    spaced(doc, 'PRECIO', SIDE + TABLE_W - CELL_PAD_X, top + HEAD_ROW_H / 2, { align: 'right', space: 11 * PT * 0.12 })
+    spaced(doc, 'PRODUCTO', SIDE + CELL_PAD_X, top + HEAD_ROW_H / 2, { space: HEAD_SIZE * PT * 0.12 })
+    spaced(doc, 'PRECIO', SIDE + TABLE_W - CELL_PAD_X, top + HEAD_ROW_H / 2, { align: 'right', space: HEAD_SIZE * PT * 0.12 })
     let y = top + HEAD_ROW_H
     segment.forEach((r, i) => {
       doc.setFillColor((startIndex + i) % 2 ? C.rowAlt : 255)
       doc.rect(SIDE, y, TABLE_W, r.h, 'F')
       doc.setDrawColor(C.line)
-      doc.setLineWidth(0.25)
+      doc.setLineWidth(0.2)
       doc.line(SIDE, y, SIDE + TABLE_W, y)
       doc.setFont('Inter', 'normal')
       doc.setFontSize(BODY_SIZE)
@@ -181,11 +186,11 @@ export async function buildPriceList({ title, note, phones, rows }) {
     doc.restoreGraphicsState()
     doc.setDrawColor(C.dark)
     doc.setLineWidth(0.4)
-    doc.roundedRect(SIDE, top, TABLE_W, height, 3, 3, 'S')
+    doc.roundedRect(SIDE, top, TABLE_W, height, 2.5, 2.5, 'S')
     return top + height
   }
 
-  let top = ruleY + 1.2 + 10
+  let top = HEADER_H + 8
   let index = 0
   let tableEnd = top
   while (index < measured.length) {
@@ -204,16 +209,16 @@ export async function buildPriceList({ title, note, phones, rows }) {
     if (index < measured.length) {
       doc.addPage()
       pageBackground()
-      top = 18
+      top = 12
     }
   }
   if (!measured.length) drawFooter()
 
   if (note) {
     doc.setFont('Inter', 'normal')
-    doc.setFontSize(9.5)
+    doc.setFontSize(NOTE_SIZE)
     doc.setTextColor(C.muted)
-    doc.text(note, PAGE_W / 2, tableEnd + 6 + (9.5 * PT * 1.21) / 2, { align: 'center', baseline: 'middle' })
+    doc.text(note, PAGE_W / 2, tableEnd + 4 + (NOTE_SIZE * PT * 1.21) / 2, { align: 'center', baseline: 'middle' })
   }
   return doc
 }
